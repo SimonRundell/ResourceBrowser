@@ -1,0 +1,18 @@
+# Enable rewrite engine
+RewriteEngine On
+
+# Serve static resources from public folder
+RewriteRule ^resources/(.*)$ public/resources/$1 [L]
+RewriteRule ^thumbnails/(.*)$ public/thumbnails/$1 [L]
+RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+
+# API endpoints (exact match only, no trailing path)
+RewriteRule ^resources/?$ api/resources.php [L]
+RewriteRule ^scan/?$ api/scan.php [L]
+
+# Set proper MIME types
+<IfModule mod_mime.c>
+    AddType application/pdf .pdf
+    AddType image/svg+xml .svg
+    AddType application/json .json
+</IfModule>

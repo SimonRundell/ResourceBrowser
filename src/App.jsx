@@ -8,9 +8,21 @@ function App() {
   const [error, setError] = useState(null)
   const [selected, setSelected] = useState(null)
 
-  const baseUrl = useMemo(() => {
-    // Load from config file - can be easily changed without rebuilding
-    return window.__CONFIG__?.apiBaseUrl || 'http://localhost:5173'
+  const [baseUrl, setBaseUrl] = useState('http://localhost')
+
+  useEffect(() => {
+    async function loadConfig() {
+      try {
+        const res = await fetch('/.config.json')
+        if (res.ok) {
+          const config = await res.json()
+          setBaseUrl(config.apiBaseUrl || 'http://localhost')
+        }
+      } catch (e) {
+        console.error('Failed to load config:', e)
+      }
+    }
+    loadConfig()
   }, [])
 
   useEffect(() => {
@@ -19,7 +31,7 @@ function App() {
       try {
         setLoading(true)
         setError(null)
-        const res = await fetch(`${baseUrl}/api/resources`)
+        const res = await fetch(`${baseUrl}/resources`)
         if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`)
         const data = await res.json()
         if (!ignore) setTree(data.resources)
@@ -63,18 +75,18 @@ function App() {
   }
 
   function FileItem({ node }) {
-    const downloadHref = `http://localhost/resources${node.path}`
+    const downloadHref = `${baseUrl}/resources${node.path}`
     const isImage = ['jpg','jpeg','png','gif','webp','svg','tif','tiff'].includes(node.extension)
     const [imgOk, setImgOk] = useState(true)
     
     // Determine the correct source for the preview image:
     // - Icons (/assets/*) come from Vite dev server (localhost:5173)
     // - Thumbnails (/thumbnails/*) served by Vite
-    // - Actual images use IIS directly
+    // - Actual images use Apache directly
     let previewSrc
     if (!node.media && isImage) {
-      // Actual image files from IIS directly
-      previewSrc = `http://localhost/resources${node.path}`
+      // Actual image files from Apache directly
+      previewSrc = `${baseUrl}/resources${node.path}`
     } else if (node.media?.startsWith('/assets/')) {
       // Icons served by Vite
       previewSrc = `${baseUrl}${node.media}`
@@ -154,8 +166,8 @@ function App() {
         <div className="preview-empty">Select a file to preview</div>
       )
     }
-    // Serve actual files directly from IIS, not through Vite proxy
-    const fileUrl = `http://localhost/resources${node.path}`
+    // Serve actual files directly from Apache, not through Vite proxy
+    const fileUrl = `${baseUrl}/resources${node.path}`
     const ext = node.extension
     const isImage = ['jpg','jpeg','png','gif','webp','svg','tif','tiff'].includes(ext)
     const isPdf = ext === 'pdf'

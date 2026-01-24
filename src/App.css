@@ -90,6 +90,9 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 1rem;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,0.1);
 }
 .toolbar .spacer { flex: 1; }
 
@@ -116,18 +119,67 @@ button:focus-visible {
   align-items: start;
 }
 
-.preview { min-height: 400px; }
-.preview-pane { display: flex; flex-direction: column; gap: 0.75rem; }
-.preview-header { display: flex; align-items: baseline; justify-content: space-between; }
-.preview-body { display: flex; align-items: center; justify-content: center; min-height: 320px; background: rgba(255,255,255,0.06); border-radius: 8px; overflow: hidden; }
-.preview-image { max-width: 100%; max-height: 70vh; object-fit: contain; }
-.preview-frame { width: 100%; height: 70vh; border: none; }
-.preview-fallback { padding: 1rem; opacity: 0.8; }
-.preview-actions { display: flex; gap: 0.5rem; }
-.preview-icon { width: 40px; height: 40px; }
+.preview {
+  min-height: 400px;
+}
 
-.file-item { cursor: pointer; }
-.file-item.selected, .file-item:hover { background: rgba(255,255,255,0.06); }
+.preview-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.preview-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.preview-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.preview-image {
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+.preview-frame {
+  width: 100%;
+  height: 70vh;
+  border: none;
+}
+
+.preview-fallback {
+  padding: 1rem;
+  opacity: 0.8;
+}
+
+.preview-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.preview-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.file-item { 
+  cursor: pointer; 
+}
+
+.file-item.selected, .file-item:hover { 
+  background: rgba(255,255,255,0.06); 
+}
 
 .tree-node {
   display: block;
@@ -139,12 +191,19 @@ button:focus-visible {
   cursor: pointer;
   padding: 0.25rem 0.5rem;
   border-radius: 6px;
+  font-size: 1.4rem;
 }
 .dir-header:hover {
   background: rgba(255,255,255,0.06);
 }
-.caret { width: 1rem; text-align: center; }
-.dir-name { font-weight: 600; }
+.caret { 
+  width: 2rem; 
+  text-align: center; 
+}
+.dir-name { 
+  font-weight: 800; 
+  color:#4e4e4e
+}
 
 .dir-children {
   display: flex;

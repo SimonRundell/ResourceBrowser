@@ -19,7 +19,7 @@ function App() {
       try {
         setLoading(true)
         setError(null)
-        const res = await fetch(`${baseUrl}/resources`)
+        const res = await fetch(`${baseUrl}/api/resources`)
         if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`)
         const data = await res.json()
         if (!ignore) setTree(data.resources)
@@ -39,11 +39,11 @@ function App() {
     try {
       setLoading(true)
       setError(null)
-      const res = await fetch(`${baseUrl}/scan`)
+      const res = await fetch(`${baseUrl}/api/scan`)
       const result = await res.json()
       if (!result.success) throw new Error(result.message || 'Scan failed')
       // Refetch resources
-      const r = await fetch(`${baseUrl}/resources`)
+      const r = await fetch(`${baseUrl}/api/resources`)
       if (!r.ok) throw new Error(`Failed to fetch: ${r.status}`)
       const data = await r.json()
       setTree(data.resources)

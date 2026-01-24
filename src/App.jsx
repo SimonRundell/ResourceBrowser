@@ -1,0 +1,225 @@
+import { useEffect, useMemo, useState } from 'react'
+
+import './App.css'
+
+function App() {
+  const [tree, setTree] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [selected, setSelected] = useState(null)
+
+  const baseUrl = useMemo(() => {
+    // Load from config file - can be easily changed without rebuilding
+    return window.__CONFIG__?.apiBaseUrl || 'http://localhost:5173'
+  }, [])
+
+  useEffect(() => {
+    let ignore = false
+    async function fetchResources() {
+      try {
+        setLoading(true)
+        setError(null)
+        const res = await fetch(`${baseUrl}/resources`)
+        if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`)
+        const data = await res.json()
+        if (!ignore) setTree(data.resources)
+      } catch (e) {
+        if (!ignore) setError(e.message)
+      } finally {
+        if (!ignore) setLoading(false)
+      }
+    }
+    fetchResources()
+    return () => {
+      ignore = true
+    }
+  }, [baseUrl])
+
+  async function rescan() {
+    try {
+      setLoading(true)
+      setError(null)
+      const res = await fetch(`${baseUrl}/scan`)
+      const result = await res.json()
+      if (!result.success) throw new Error(result.message || 'Scan failed')
+      // Refetch resources
+      const r = await fetch(`${baseUrl}/resources`)
+      if (!r.ok) throw new Error(`Failed to fetch: ${r.status}`)
+      const data = await r.json()
+      setTree(data.resources)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function formatBytes(bytes) {
+    if (bytes === 0 || bytes == null) return '0 B'
+    const k = 1024
+    const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`
+  }
+
+  function FileItem({ node }) {
+    const downloadHref = `/resources${node.path}`
+    const isImage = ['jpg','jpeg','png','gif','webp','svg','tif','tiff'].includes(node.extension)
+    const [imgOk, setImgOk] = useState(true)
+    
+    // Determine the correct source for the preview image:
+    // - If no media path, use the actual file (for images)
+    // - Icons (/assets/*) come from Vite dev server (localhost:5173)
+    // - Thumbnails (/thumbnails/*) proxied through Vite to IIS
+    let previewSrc
+    if (!node.media && isImage) {
+      // Actual image files from IIS through proxy
+      previewSrc = `${baseUrl}/resources${node.path}`
+    } else if (node.media?.startsWith('/assets/')) {
+      // Icons served by Vite
+      previewSrc = `${baseUrl}${node.media}`
+    } else if (node.media?.startsWith('/thumbnails/')) {
+      // Thumbnails proxied through Vite to IIS
+      previewSrc = `${baseUrl}${node.media}`
+    } else if (node.media) {
+      // Fallback
+      previewSrc = `${baseUrl}${node.media}`
+    }
+    
+    return (
+      <div className="file-item" onClick={() => setSelected(node)}>
+        <div className="file-thumb">
+          {previewSrc ? (
+            <img src={previewSrc} alt={node.name} onError={() => setImgOk(false)} style={{ display: imgOk ? 'block' : 'none' }} />
+          ) : null}
+          {!imgOk && (
+            <div className="file-icon-badge">{node.extension?.toUpperCase() || 'FILE'}</div>
+          )}
+        </div>
+        <div className="file-meta">
+          <div className="file-name">{node.name}</div>
+          <div className="file-details">
+            <span>{formatBytes(node.size)}</span>
+            {node.dimensions && (
+              <span>{node.dimensions.width}×{node.dimensions.height}px</span>
+            )}
+          </div>
+          {node.exif && (
+            <div className="file-exif">
+              {node.exif.camera_make && <span>{node.exif.camera_make}</span>}
+              {node.exif.camera_model && <span>{node.exif.camera_model}</span>}
+              {node.exif.date_taken && <span>{node.exif.date_taken}</span>}
+            </div>
+          )}
+        </div>
+        <div className="file-actions">
+          <a className="btn" href={`${baseUrl}${downloadHref}`} download>
+            Download
+          </a>
+        </div>
+      </div>
+    )
+  }
+
+  function TreeNode({ node, depth = 0 }) {
+    const [open, setOpen] = useState(true)
+    if (!node) return null
+    if (node.type === 'directory') {
+      return (
+        <div className="tree-node" style={{ marginLeft: depth * 12 }}>
+          <div className="dir-header" onClick={() => setOpen(v => !v)}>
+            <span className="caret">{open ? '▾' : '▸'}</span>
+            <span className="dir-name">{node.name}</span>
+          </div>
+          {open && (
+            <div className="dir-children">
+              {(node.children || []).map((child, idx) => (
+                child.type === 'directory' ? (
+                  <TreeNode key={child.path || idx} node={child} depth={depth + 1} />
+                ) : (
+                  <FileItem key={child.path || idx} node={child} />
+                )
+              ))}
+            </div>
+          )}
+        </div>
+      )
+    }
+    return <FileItem node={node} />
+  }
+
+  function PreviewPane({ node }) {
+    if (!node || node.type !== 'file') {
+      return (
+        <div className="preview-empty">Select a file to preview</div>
+      )
+    }
+    const fileUrl = `${baseUrl}/resources${node.path}`
+    const ext = node.extension
+    const isImage = ['jpg','jpeg','png','gif','webp','svg','tif','tiff'].includes(ext)
+    const isPdf = ext === 'pdf'
+    
+    // Use thumbnail for preview if available, otherwise use actual file
+    let previewImageUrl = fileUrl
+    if (isImage && node.media?.startsWith('/thumbnails/')) {
+      previewImageUrl = `${baseUrl}${node.media}`
+    }
+
+    return (
+      <div className="preview-pane">
+        <div className="preview-header">
+          <div className="file-name">{node.name}</div>
+          <div className="file-details">
+            <span>{formatBytes(node.size)}</span>
+            {node.dimensions && (
+              <span>{node.dimensions.width}×{node.dimensions.height}px</span>
+            )}
+          </div>
+        </div>
+        <div className="preview-body">
+          {isImage && (
+            <img className="preview-image" src={previewImageUrl} alt={node.name} />
+          )}
+          {isPdf && (
+            <iframe className="preview-frame" src={fileUrl} title={node.name} />
+          )}
+          {!isImage && !isPdf && (
+            <div className="preview-fallback">
+              No inline preview available for .{ext}. Use Download.
+            </div>
+          )}
+        </div>
+        <div className="preview-actions">
+          <a className="btn" href={fileUrl} download>Download</a>
+          {!isPdf && !isImage && node.media && (
+            <img className="preview-icon" src={`${baseUrl}${node.media}`} alt={ext} />
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="app">
+      <div className="toolbar">
+        <h1>Resource Browser</h1>
+        <div className="spacer" />
+        <button className="btn" onClick={rescan} disabled={loading}>Rescan</button>
+      </div>
+      {loading && <div className="status">Loading resources…</div>}
+      {error && <div className="status error">{error}</div>}
+      {!loading && tree && (
+        <div className="content">
+          <div className="tree">
+            <TreeNode node={tree} />
+          </div>
+          <div className="preview">
+            <PreviewPane node={selected} />
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default App

@@ -1,0 +1,6 @@
+RewriteEngine On
+Options -MultiViews
+
+# Map friendly endpoints to PHP files
+RewriteRule ^resources$ resources.php [L]
+RewriteRule ^scan$ scan.php [L]

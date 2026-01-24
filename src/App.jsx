@@ -63,23 +63,23 @@ function App() {
   }
 
   function FileItem({ node }) {
-    const downloadHref = `/resources${node.path}`
+    const downloadHref = `http://localhost/resources${node.path}`
     const isImage = ['jpg','jpeg','png','gif','webp','svg','tif','tiff'].includes(node.extension)
     const [imgOk, setImgOk] = useState(true)
     
     // Determine the correct source for the preview image:
-    // - If no media path, use the actual file (for images)
     // - Icons (/assets/*) come from Vite dev server (localhost:5173)
-    // - Thumbnails (/thumbnails/*) proxied through Vite to IIS
+    // - Thumbnails (/thumbnails/*) served by Vite
+    // - Actual images use IIS directly
     let previewSrc
     if (!node.media && isImage) {
-      // Actual image files from IIS through proxy
-      previewSrc = `${baseUrl}/resources${node.path}`
+      // Actual image files from IIS directly
+      previewSrc = `http://localhost/resources${node.path}`
     } else if (node.media?.startsWith('/assets/')) {
       // Icons served by Vite
       previewSrc = `${baseUrl}${node.media}`
     } else if (node.media?.startsWith('/thumbnails/')) {
-      // Thumbnails proxied through Vite to IIS
+      // Thumbnails served by Vite
       previewSrc = `${baseUrl}${node.media}`
     } else if (node.media) {
       // Fallback
@@ -113,7 +113,7 @@ function App() {
           )}
         </div>
         <div className="file-actions">
-          <a className="btn" href={`${baseUrl}${downloadHref}`} download>
+          <a className="btn" href={downloadHref} download>
             Download
           </a>
         </div>
@@ -154,7 +154,8 @@ function App() {
         <div className="preview-empty">Select a file to preview</div>
       )
     }
-    const fileUrl = `${baseUrl}/resources${node.path}`
+    // Serve actual files directly from IIS, not through Vite proxy
+    const fileUrl = `http://localhost/resources${node.path}`
     const ext = node.extension
     const isImage = ['jpg','jpeg','png','gif','webp','svg','tif','tiff'].includes(ext)
     const isPdf = ext === 'pdf'

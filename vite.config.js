@@ -9,7 +9,6 @@ export default defineConfig({
     port: 5173,
     strictPort: false,
     proxy: {
-      '/resources': 'http://localhost',
       '/scan': 'http://localhost',
     },
   },

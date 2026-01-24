@@ -123,8 +123,23 @@ function getMediaPath($relativePath, $fileName, $fullPath, $publicPath) {
         return null;
     }
     
-    // For SVG, TIFF, and other images that can't be thumbnailed easily, use actual file
-    if (in_array($ext, ['svg', 'tif', 'tiff'])) {
+    // For SVG, copy the file to thumbnails as-is (SVG is scalable)
+    if ($ext === 'svg') {
+        $svgThumbPath = $publicPath . DIRECTORY_SEPARATOR . 'thumbnails' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath . '/' . $fileName);
+        if (!file_exists($svgThumbPath)) {
+            // Ensure directory exists
+            $svgThumbDir = dirname($svgThumbPath);
+            if (!file_exists($svgThumbDir)) {
+                mkdir($svgThumbDir, 0755, true);
+            }
+            // Copy SVG file
+            @copy($fullPath, $svgThumbPath);
+        }
+        return '/thumbnails/' . $relativePath . '/' . $fileName;
+    }
+    
+    // For TIFF and other images, use actual file
+    if (in_array($ext, ['tif', 'tiff'])) {
         return null;
     }
     

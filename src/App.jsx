@@ -170,16 +170,22 @@ function App() {
       )
     }
     // Serve actual files directly from Apache, not through Vite proxy
-    const fileUrl = `${baseUrl}/resources${node.path}`
+    const fileUrl = `http://localhost/resources${node.path}`
     const ext = node.extension
     const isImage = ['jpg','jpeg','png','gif','webp','svg','tif','tiff'].includes(ext)
     const isPdf = ext === 'pdf'
+    const isOfficeDoc = ['doc','docx','xls','xlsx','ppt','pptx'].includes(ext)
     
     // Use thumbnail for preview if available, otherwise use actual file
     let previewImageUrl = fileUrl
     if (isImage && node.media?.startsWith('/thumbnails/')) {
       previewImageUrl = `${baseUrl}${node.media}`
     }
+    
+    // Microsoft Office Online Viewer URL
+    const officeViewerUrl = isOfficeDoc 
+      ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(fileUrl)}`
+      : null
 
     return (
       <div className="preview-pane">
@@ -199,7 +205,10 @@ function App() {
           {isPdf && (
             <iframe className="preview-frame" src={fileUrl} title={node.name} />
           )}
-          {!isImage && !isPdf && (
+          {isOfficeDoc && officeViewerUrl && (
+            <iframe className="preview-frame" src={officeViewerUrl} title={node.name} />
+          )}
+          {!isImage && !isPdf && !isOfficeDoc && (
             <div className="preview-fallback">
               No inline preview available for .{ext}. Use Download.
             </div>
@@ -210,6 +219,9 @@ function App() {
           {!isPdf && !isImage && node.media && (
             <img className="preview-icon" src={`${baseUrl}${node.media}`} alt={ext} />
           )}
+          <div className="license-notice">
+            <small>📄 Teaching resources available under Creative Commons NC-BY-SA</small>
+          </div>
         </div>
       </div>
     )

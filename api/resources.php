@@ -12,7 +12,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 $cacheFile = __DIR__ . DIRECTORY_SEPARATOR . 'resources.json';
-$scanInterval = 21600; // 6 hours in seconds (configurable)
+
+// Scan interval in seconds:
+// 21600 = 6 hours 
+// 3600 = 1 hour (current)
+// 43200 = 12 hours
+// 86400 = 24 hours
+
+$scanInterval = 3600; // 1 hour in seconds (configurable)
 
 // Check if scan is needed (file missing or stale)
 $needsScan = false;

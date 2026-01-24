@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import CMFloatAd from './cmFloatAd'
 
 import './App.css'
 
@@ -9,6 +10,7 @@ function App() {
   const [selected, setSelected] = useState(null)
 
   const [baseUrl, setBaseUrl] = useState('http://localhost')
+  const [appName, setAppName] = useState('Resource Browser')  
 
   useEffect(() => {
     async function loadConfig() {
@@ -17,6 +19,7 @@ function App() {
         if (res.ok) {
           const config = await res.json()
           setBaseUrl(config.apiBaseUrl || 'http://localhost')
+          setAppName(config.appName || 'Resource Browser')
         }
       } catch (e) {
         console.error('Failed to load config:', e)
@@ -215,7 +218,7 @@ function App() {
   return (
     <div className="app">
       <div className="toolbar">
-        <h1>Resource Browser</h1>
+        <h1>{appName}</h1>
         <div className="spacer" />
         <button className="btn" onClick={rescan} disabled={loading}>Rescan</button>
       </div>
@@ -231,6 +234,7 @@ function App() {
           </div>
         </div>
       )}
+      <div><CMFloatAd bgColor="#242424"/></div>
     </div>
   )
 }

@@ -1,3 +1,4 @@
 {
+  "appName": "Resource Browser",
   "apiBaseUrl": "http://localhost:5173"
 }

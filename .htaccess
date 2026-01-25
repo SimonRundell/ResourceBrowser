@@ -1,6 +1,13 @@
 # Enable rewrite engine
 RewriteEngine On
 
+# Enable CORS for all requests (needed for Vite dev server)
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type"
+</IfModule>
+
 # Serve static resources from public folder
 RewriteRule ^resources/(.*)$ public/resources/$1 [L]
 RewriteRule ^thumbnails/(.*)$ public/thumbnails/$1 [L]
@@ -15,4 +22,5 @@ RewriteRule ^scan/?$ api/scan.php [L]
     AddType application/pdf .pdf
     AddType image/svg+xml .svg
     AddType application/json .json
+    AddType text/plain .txt
 </IfModule>

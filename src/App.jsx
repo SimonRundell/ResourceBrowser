@@ -102,17 +102,18 @@ function App() {
         body: JSON.stringify({ files: paths })
       })
       
-      if (!res.ok) throw new Error('Failed to create zip')
+      const result = await res.json()
       
-      const blob = await res.blob()
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `resources_${Date.now()}.zip`
-      document.body.appendChild(a)
-      a.click()
-      window.URL.revokeObjectURL(url)
-      document.body.removeChild(a)
+      if (!result.success) {
+        throw new Error(result.message || 'Failed to create zip')
+      }
+      
+      // Download the zip file directly from Apache
+      window.location.href = `${baseUrl}${result.download_url}`
+      
+      // Clear selection after successful download
+      setSelectedFiles([])
+      
     } catch (e) {
       setError(e.message)
     } finally {

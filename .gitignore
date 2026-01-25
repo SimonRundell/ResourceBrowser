@@ -28,3 +28,4 @@ api/resources.json
 public/thumbnails/
 public/resources/
 public/.config.json
+public/downloads/*.zip

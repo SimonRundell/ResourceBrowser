@@ -12,6 +12,7 @@ RewriteEngine On
 RewriteRule ^resources/(.*)$ public/resources/$1 [L]
 RewriteRule ^thumbnails/(.*)$ public/thumbnails/$1 [L]
 RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+RewriteRule ^downloads/(.*)$ public/downloads/$1 [L]
 
 # API endpoints (exact match only, no trailing path)
 RewriteRule ^resources/?$ api/resources.php [L]

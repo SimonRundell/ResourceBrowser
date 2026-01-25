@@ -5,6 +5,8 @@ A modern web application for browsing and previewing files stored on a server. B
 ## Features
 
 - **File Browsing**: Navigate through directories with a collapsible tree structure
+- **Multi-File Selection**: Checkbox selection for multiple files with visual feedback
+- **Bulk Download**: Download multiple selected files as a single zip archive (500MB limit)
 - **Automatic Thumbnails**: Generates optimized thumbnails for images (JPG, PNG, GIF, WebP) on first scan
 - **SVG Support**: Copies SVG files to thumbnails for scalable vector graphics preview
 - **File Previews**: 
@@ -13,6 +15,7 @@ A modern web application for browsing and previewing files stored on a server. B
   - Microsoft Office documents (Word, Excel, PowerPoint) via Office Online Viewer
   - Text file preview (first 500 characters)
   - File type icons for documents
+  - Sticky preview panel that stays visible while scrolling
 - **File Metadata**: Displays file size, dimensions, and relevant EXIF information
 - **Lazy Scanning**: Automatic background scan every 6 hours when accessing resources
 - **About Modal**: Built-in modal for app information and usage instructions
@@ -40,6 +43,7 @@ ResourceBrowser/
 │   ├── resources.php       # API endpoint for file tree
 │   ├── scan.php           # API endpoint to trigger scan
 │   ├── scanResources.php  # File scanning and thumbnail generation
+│   ├── zip.php            # API endpoint for bulk zip downloads
 │   └── .htaccess          # Apache routing for API
 ├── public/                # Static assets
 │   ├── assets/            # File type icons
@@ -125,6 +129,7 @@ ResourceBrowser/
 
 - `GET /resources` - Returns JSON tree of all files and directories
 - `GET /scan` - Triggers a rescan of the file system and regenerates thumbnails
+- `POST /zip` - Creates and downloads a zip archive of selected files (requires JSON body with `files` array)
 - `GET /resources/{path}` - Direct file download/access
 
 ## Development
@@ -180,12 +185,24 @@ The application implements lazy scanning to keep resource data fresh:
 - Cache file (`api/resources.json`) served immediately
 - Manual rescan available via "Rescan" button
 
+## Multi-File Selection & Bulk Download
+
+Users can select multiple files and download them as a zip archive:
+- Checkbox selection for individual files
+- Selection count and total size displayed in toolbar
+- Preview updates to show last selected file
+- Maximum zip size: 500MB (configurable in code)
+- Automatic validation before zip creation
+- Temporary zip files created server-side and auto-deleted after download
+- Security: Directory traversal protection in PHP endpoint
+
 ## CORS Configuration
 
 The application uses CORS headers in `.htaccess` to enable:
 - Text file preview from Apache to Vite dev server
 - Cross-origin resource fetching
 - Microsoft Office Online Viewer access
+- POST requests for zip downloads
 
 ## License
 

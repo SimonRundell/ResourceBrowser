@@ -12,6 +12,20 @@ The core scanning script. Can be:
 
 Generates `resources.json` with full file tree and metadata.
 
+### `resources.php`
+Serves the cached resources JSON. Implements lazy scanning (auto-triggers scan if cache is older than 6 hours).
+
+### `scan.php`
+Endpoint to manually trigger a rescan of the resources directory.
+
+### `zip.php`
+Handles bulk file downloads. Accepts POST requests with array of file paths and creates a zip archive.
+
+**Security features:**
+- Directory traversal protection
+- Temporary file cleanup
+- CORS headers for cross-origin requests
+
 ### `index.php`
 RESTful API endpoint handler. Routes requests to appropriate handlers.
 
@@ -32,7 +46,7 @@ Scans the resources directory and generates/updates the `resources.json` cache f
 ```
 
 ### GET /api/resources
-Returns the cached resources JSON (from last scan).
+Returns the cached resources JSON (from last scan). Implements lazy scanning - automatically triggers background scan if cache is older than 6 hours.
 
 **Response Structure:**
 ```json
@@ -69,6 +83,35 @@ Returns the cached resources JSON (from last scan).
   }
 }
 ```
+
+### POST /api/zip
+Creates and downloads a zip archive of selected files.
+
+**Request Body:**
+```json
+{
+  "files": ["/example.jpg", "/folder/document.pdf"]
+}
+```
+
+**Response:**
+- Binary zip file download
+- Content-Type: `application/zip`
+- Content-Disposition: `attachment; filename="resources.zip"`
+
+**Error Response (400/500):**
+```json
+{
+  "success": false,
+  "message": "Error description"
+}
+```
+
+**Features:**
+- Maximum size validation on client side (500MB default)
+- Security: Prevents directory traversal attacks
+- Temporary file creation and automatic cleanup
+- Files included with relative paths in zip
 
 ## File Metadata Collected
 

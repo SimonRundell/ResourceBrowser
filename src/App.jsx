@@ -164,6 +164,9 @@ function App() {
   }
 
   function PreviewPane({ node }) {
+    const [textContent, setTextContent] = useState('')
+    const [loadingText, setLoadingText] = useState(false)
+    
     if (!node || node.type !== 'file') {
       return (
         <div className="preview-empty">Select a file to preview</div>
@@ -175,6 +178,7 @@ function App() {
     const isImage = ['jpg','jpeg','png','gif','webp','svg','tif','tiff'].includes(ext)
     const isPdf = ext === 'pdf'
     const isOfficeDoc = ['doc','docx','xls','xlsx','ppt','pptx'].includes(ext)
+    const isTextFile = ext === 'txt'
     
     // Use thumbnail for preview if available, otherwise use actual file
     let previewImageUrl = fileUrl
@@ -186,6 +190,23 @@ function App() {
     const officeViewerUrl = isOfficeDoc 
       ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(fileUrl)}`
       : null
+    
+    // Fetch text file content for preview
+    useEffect(() => {
+      if (isTextFile) {
+        setLoadingText(true)
+        fetch(fileUrl)
+          .then(res => res.text())
+          .then(text => {
+            setTextContent(text.substring(0, 500)) // Show first 500 chars
+            setLoadingText(false)
+          })
+          .catch(() => {
+            setTextContent('Error loading text file')
+            setLoadingText(false)
+          })
+      }
+    }, [isTextFile, fileUrl])
 
     return (
       <div className="preview-pane">
@@ -208,7 +229,16 @@ function App() {
           {isOfficeDoc && officeViewerUrl && (
             <iframe className="preview-frame" src={officeViewerUrl} title={node.name} />
           )}
-          {!isImage && !isPdf && !isOfficeDoc && (
+          {isTextFile && (
+            <div className="text-preview">
+              {loadingText ? (
+                <div>Loading preview...</div>
+              ) : (
+                <pre className="text-content">{textContent}{textContent.length >= 500 && '...'}</pre>
+              )}
+            </div>
+          )}
+          {!isImage && !isPdf && !isOfficeDoc && !isTextFile && (
             <div className="preview-fallback">
               No inline preview available for .{ext}. Use Download.
             </div>

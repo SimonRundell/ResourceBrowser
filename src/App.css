@@ -163,6 +163,23 @@ button:focus-visible {
   opacity: 0.8;
 }
 
+.text-preview {
+  padding: 1rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.text-content {
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+
 .preview-actions {
   display: flex;
   flex-direction: column;

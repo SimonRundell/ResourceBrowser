@@ -16,6 +16,7 @@ RewriteRule ^assets/(.*)$ public/assets/$1 [L]
 # API endpoints (exact match only, no trailing path)
 RewriteRule ^resources/?$ api/resources.php [L]
 RewriteRule ^scan/?$ api/scan.php [L]
+RewriteRule ^zip/?$ api/zip.php [L]
 
 # Set proper MIME types
 <IfModule mod_mime.c>

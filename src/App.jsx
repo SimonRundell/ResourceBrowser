@@ -9,6 +9,7 @@ function App() {
   const [error, setError] = useState(null)
   const [selected, setSelected] = useState(null)
   const [showAbout, setShowAbout] = useState(false)
+  const [selectedFiles, setSelectedFiles] = useState([])
 
   const [baseUrl, setBaseUrl] = useState('http://localhost')
   const [appName, setAppName] = useState('Resource Browser')  
@@ -78,10 +79,52 @@ function App() {
     return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`
   }
 
+  async function downloadZip() {
+    const MAX_SIZE = 500 * 1024 * 1024 // 500MB limit
+    const totalSize = selectedFiles.reduce((sum, file) => sum + (file.size || 0), 0)
+    
+    if (totalSize > MAX_SIZE) {
+      alert(`Total size (${formatBytes(totalSize)}) exceeds maximum limit of ${formatBytes(MAX_SIZE)}. Please select fewer files.`)
+      return
+    }
+    
+    if (selectedFiles.length === 0) {
+      alert('No files selected')
+      return
+    }
+    
+    try {
+      setLoading(true)
+      const paths = selectedFiles.map(f => f.path)
+      const res = await fetch('/api/zip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ files: paths })
+      })
+      
+      if (!res.ok) throw new Error('Failed to create zip')
+      
+      const blob = await res.blob()
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `resources_${Date.now()}.zip`
+      document.body.appendChild(a)
+      a.click()
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   function FileItem({ node }) {
     const downloadHref = `${baseUrl}/resources${node.path}`
     const isImage = ['jpg','jpeg','png','gif','webp','svg','tif','tiff'].includes(node.extension)
     const [imgOk, setImgOk] = useState(true)
+    const isSelected = selectedFiles.some(f => f.path === node.path)
     
     // Determine the correct source for the preview image:
     // - Icons (/assets/*) come from Vite dev server (localhost:5173)
@@ -102,8 +145,25 @@ function App() {
       previewSrc = `${baseUrl}${node.media}`
     }
     
+    function handleCheckboxChange(e) {
+      e.stopPropagation()
+      if (isSelected) {
+        setSelectedFiles(prev => prev.filter(f => f.path !== node.path))
+      } else {
+        setSelectedFiles(prev => [...prev, node])
+        setSelected(node) // Show in preview
+      }
+    }
+    
     return (
       <div className="file-item" onClick={() => setSelected(node)}>
+        <input 
+          type="checkbox" 
+          className="file-checkbox"
+          checked={isSelected}
+          onChange={handleCheckboxChange}
+          onClick={(e) => e.stopPropagation()}
+        />
         <div className="file-thumb">
           {previewSrc ? (
             <img src={previewSrc} alt={node.name} onError={() => setImgOk(false)} style={{ display: imgOk ? 'block' : 'none' }} />
@@ -127,11 +187,6 @@ function App() {
               {node.exif.date_taken && <span>{node.exif.date_taken}</span>}
             </div>
           )}
-        </div>
-        <div className="file-actions">
-          <a className="btn" href={downloadHref} download>
-            Download
-          </a>
         </div>
       </div>
     )
@@ -241,12 +296,12 @@ function App() {
           )}
           {!isImage && !isPdf && !isOfficeDoc && !isTextFile && (
             <div className="preview-fallback">
-              No inline preview available for .{ext}. Use Download.
+              No preview available for .{ext}. Use Download this file.
             </div>
           )}
         </div>
         <div className="preview-actions">
-          <a className="btn" href={fileUrl} download>Download</a>
+          <a className="btn" href={fileUrl} download>Download this file</a>
           {!isPdf && !isImage && node.media && (
             <img className="preview-icon" src={`${baseUrl}${node.media}`} alt={ext} />
           )}
@@ -265,6 +320,16 @@ function App() {
         <div className="spacer" />
         <button className="btn" onClick={rescan} disabled={loading}>Rescan</button>
         <button className="btn" onClick={() => setShowAbout(true)}>About</button>
+        {selectedFiles.length > 0 && (
+          <>
+            <span className="selection-info">
+              {selectedFiles.length} file{selectedFiles.length !== 1 ? 's' : ''} selected 
+              ({formatBytes(selectedFiles.reduce((sum, f) => sum + (f.size || 0), 0))})
+            </span>
+            <button className="btn" onClick={downloadZip} disabled={loading}>Download Zip</button>
+            <button className="btn" onClick={() => setSelectedFiles([])} disabled={loading}>Clear</button>
+          </>
+        )}
       </div>
 
       {loading && <div className="status">Loading resources…</div>}
@@ -285,15 +350,19 @@ function App() {
         <div className="modal-overlay" onClick={() => setShowAbout(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <button className="modal-close" onClick={() => setShowAbout(false)}>×</button>
-            <h2>About Resource Browser</h2>
+            <h2>About</h2>
             <div className="modal-body">
-              <p>Add your content here about the app and its usage.</p>
-              <p>This modal can be populated with information about:</p>
+              <p>This application gives you access to a variety of teaching resources which 
+                have been created by staff at Exeter College.</p>
+                <p><img src="/assets/Cc-by-nc-sa_icon.svg" alt="Creative Commons NC-BY-SA" /></p>
+              <p className="smaller">All materials are provided under the Creative Commons <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">NC-BY-SA license</a>.
+              This means that you may use these materials for non-commercial purposes, as long as you give appropriate credit, provide a link to the license, and indicate if changes were made.</p>
+              <h3>Accessing the resources</h3>
               <ul>
-                <li>How to use the resource browser</li>
-                <li>Supported file types</li>
-                <li>Features and capabilities</li>
-                <li>License information</li>
+                <li>We have grouped resources by subject and topic for easier navigation</li>
+                <li>You can preview most types of files directly in the browser</li>
+                <li>You can select multiple files to download as a zip archive</li>
+                <li>Maximum size of download is 500Mb in one zip</li>
               </ul>
             </div>
           </div>

@@ -153,6 +153,11 @@ function getMediaPath($relativePath, $fileName, $fullPath, $publicPath) {
         'ppt' => 'powerpoint-icon.png',
         'pptx' => 'powerpoint-icon.png',
         'txt' => 'txt-icon.png',
+        'zip' => 'zip-icon.png',
+        'mp4' => 'video-icon.png',
+        'mp3' => 'audio-icon.png',
+        'mov' => 'video-icon.png',
+        'avi' => 'video-icon.png',
     ];
     
     $icon = $iconMap[$ext] ?? 'folder-icon.png';

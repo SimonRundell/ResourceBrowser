@@ -17,6 +17,10 @@ export default defineConfig({
         target: 'http://localhost',
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
+      '/api/zip': {
+        target: 'http://localhost',
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
     },
   },
 })

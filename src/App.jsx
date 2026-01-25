@@ -8,6 +8,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [selected, setSelected] = useState(null)
+  const [showAbout, setShowAbout] = useState(false)
 
   const [baseUrl, setBaseUrl] = useState('http://localhost')
   const [appName, setAppName] = useState('Resource Browser')  
@@ -263,7 +264,9 @@ function App() {
         <h1>{appName}</h1>
         <div className="spacer" />
         <button className="btn" onClick={rescan} disabled={loading}>Rescan</button>
+        <button className="btn" onClick={() => setShowAbout(true)}>About</button>
       </div>
+
       {loading && <div className="status">Loading resources…</div>}
       {error && <div className="status error">{error}</div>}
       {!loading && tree && (
@@ -277,6 +280,25 @@ function App() {
         </div>
       )}
       <div><CMFloatAd bgColor="#242424"/></div>
+      
+      {showAbout && (
+        <div className="modal-overlay" onClick={() => setShowAbout(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setShowAbout(false)}>×</button>
+            <h2>About Resource Browser</h2>
+            <div className="modal-body">
+              <p>Add your content here about the app and its usage.</p>
+              <p>This modal can be populated with information about:</p>
+              <ul>
+                <li>How to use the resource browser</li>
+                <li>Supported file types</li>
+                <li>Features and capabilities</li>
+                <li>License information</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

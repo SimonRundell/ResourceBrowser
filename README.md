@@ -10,8 +10,13 @@ A modern web application for browsing and previewing files stored on a server. B
 - **File Previews**: 
   - Image previews with EXIF data (camera info, dimensions, etc.)
   - PDF inline viewing
-  - File type icons for documents (Word, Excel, PowerPoint, etc.)
+  - Microsoft Office documents (Word, Excel, PowerPoint) via Office Online Viewer
+  - Text file preview (first 500 characters)
+  - File type icons for documents
 - **File Metadata**: Displays file size, dimensions, and relevant EXIF information
+- **Lazy Scanning**: Automatic background scan every 6 hours when accessing resources
+- **About Modal**: Built-in modal for app information and usage instructions
+- **Creative Commons Licensing**: License notice displayed with resources
 - **Responsive Design**: Clean, modern UI that works across devices
 - **Download Support**: Direct download links for all files
 
@@ -153,10 +158,10 @@ npm run preview
 
 ### Documents (with icons)
 - PDF (inline preview)
-- Word (.doc, .docx)
-- Excel (.xls, .xlsx)
-- PowerPoint (.ppt, .pptx)
-- Text files (.txt)
+- Word (.doc, .docx) - preview via Microsoft Office Online Viewer
+- Excel (.xls, .xlsx) - preview via Microsoft Office Online Viewer
+- PowerPoint (.ppt, .pptx) - preview via Microsoft Office Online Viewer
+- Text files (.txt) - inline preview with first 500 characters
 
 ## Thumbnail Generation
 
@@ -166,6 +171,21 @@ Thumbnails are automatically generated during scan:
 - Maintains aspect ratio
 - Preserves transparency for PNG/GIF
 - Stored in `public/thumbnails/` with same directory structure
+
+## Lazy Scanning
+
+The application implements lazy scanning to keep resource data fresh:
+- Scan automatically triggers every 6 hours when accessing `/resources`
+- Background execution doesn't block the API response
+- Cache file (`api/resources.json`) served immediately
+- Manual rescan available via "Rescan" button
+
+## CORS Configuration
+
+The application uses CORS headers in `.htaccess` to enable:
+- Text file preview from Apache to Vite dev server
+- Cross-origin resource fetching
+- Microsoft Office Online Viewer access
 
 ## License
 

@@ -5,10 +5,13 @@
  * Generates reference to thumbnails and icons
  */
 
-// Get the base path
-$basePath = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'resources';
+// Load configuration
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'config.php';
+
+// Get the base path from config
+$basePath = RESOURCES_PATH;
 $outputPath = __DIR__ . DIRECTORY_SEPARATOR . 'resources.json';
-$publicPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public';
+$publicPath = PUBLIC_PATH;
 
 // Initialize the file tree
 $fileTree = [];

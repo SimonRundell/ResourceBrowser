@@ -5,6 +5,9 @@ ini_set('display_errors', 0); // Don't display errors in output
 ini_set('log_errors', 1);
 ini_set('error_log', __DIR__ . '/zip_errors.log');
 
+// Load configuration
+require_once __DIR__ . '/config.php';
+
 // Start output buffering to catch any errors
 ob_start();
 
@@ -38,8 +41,8 @@ if (empty($files)) {
     exit;
 }
 
-$resourcesDir = __DIR__ . '/../public/resources';
-$downloadsDir = __DIR__ . '/../public/downloads';
+$resourcesDir = RESOURCES_PATH;
+$downloadsDir = DOWNLOADS_PATH;
 $zipFilename = 'resources_' . time() . '.zip';
 $zipFullPath = $downloadsDir . '/' . $zipFilename;
 

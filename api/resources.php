@@ -1,6 +1,9 @@
 <?php
 // Returns the cached resources JSON; triggers a scan if missing or stale
 
+// Load configuration
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'config.php';
+
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, OPTIONS');
@@ -13,13 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 $cacheFile = __DIR__ . DIRECTORY_SEPARATOR . 'resources.json';
 
-// Scan interval in seconds:
-// 21600 = 6 hours 
-// 3600 = 1 hour (current)
-// 43200 = 12 hours
-// 86400 = 24 hours
-
-$scanInterval = 3600; // 1 hour in seconds (configurable)
+// Get scan interval from config
+$scanInterval = SCAN_INTERVAL;
 
 // Check if scan is needed (file missing or stale)
 $needsScan = false;
@@ -57,8 +55,8 @@ if (file_exists($cacheFile)) {
 // If no cache exists yet and background scan just started, build live model synchronously
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'scanResources.php';
 
-$basePath = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'resources';
-$publicPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public';
+$basePath = RESOURCES_PATH;
+$publicPath = PUBLIC_PATH;
 $output = buildResourcesModel($basePath, $publicPath);
 
 if ($output === null) {

@@ -24,10 +24,10 @@ This API now uses environment-based configuration for better portability between
 
    For **Windows development** environments:
    ```env
-   RESOURCES_PATH=C:/Users/simon/OneDrive - Exeter College/Development/ResourceBrowser/public/resources
-   PUBLIC_PATH=C:/Users/simon/OneDrive - Exeter College/Development/ResourceBrowser/public
-   DOWNLOADS_PATH=C:/Users/simon/OneDrive - Exeter College/Development/ResourceBrowser/public/downloads
-   THUMBNAILS_PATH=C:/Users/simon/OneDrive - Exeter College/Development/ResourceBrowser/public/thumbnails
+   RESOURCES_PATH=C:/Users/username/Development/ResourceBrowser/public/resources
+   PUBLIC_PATH=C:/Users/username/Development/ResourceBrowser/public
+   DOWNLOADS_PATH=C:/Users/username/Development/ResourceBrowser/public/downloads
+   THUMBNAILS_PATH=C:/Users/username/Development/ResourceBrowser/public/thumbnails
    SCAN_INTERVAL=3600
    ```
 

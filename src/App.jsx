@@ -194,7 +194,7 @@ function App() {
   }
 
   function TreeNode({ node, depth = 0 }) {
-    const [open, setOpen] = useState(true)
+    const [open, setOpen] = useState(false)
     if (!node) return null
     if (node.type === 'directory') {
       return (

@@ -343,4 +343,24 @@ button:focus-visible {
   margin: 0.25rem 0;
 }
 
+/* Spinner animation for preparing modal */
+.spinner {
+  margin: 2rem auto;
+  width: 60px;
+  height: 60px;
+  border: 6px solid rgba(100, 108, 255, 0.2);
+  border-top-color: #646cff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.modal-body .smaller {
+  font-size: 0.9em;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 1rem;
+}
 

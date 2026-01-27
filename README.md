@@ -1,12 +1,13 @@
 # Resource Browser
 
-A modern web application for browsing and previewing files stored on a server. Built with React + Vite frontend and PHP backend, featuring automatic thumbnail generation and an intuitive file explorer interface.
+A modern web application for browsing and previewing files stored on a server. Built with React + Vite frontend and PHP backend, featuring automatic thumbnail generation, bulk zip downloads, and an intuitive file explorer interface.
 
 ## Features
 
-- **File Browsing**: Navigate through directories with a collapsible tree structure
+- **File Browsing**: Navigate through directories with a collapsible tree structure that persists state
 - **Multi-File Selection**: Checkbox selection for multiple files with visual feedback
 - **Bulk Download**: Download multiple selected files as a single zip archive (500MB limit)
+- **Smart Download Handling**: Automatically serves zip files directly in restricted environments, or via download URL in production
 - **Automatic Thumbnails**: Generates optimized thumbnails for images (JPG, PNG, GIF, WebP) on first scan
 - **SVG Support**: Copies SVG files to thumbnails for scalable vector graphics preview
 - **File Previews**: 
@@ -16,8 +17,10 @@ A modern web application for browsing and previewing files stored on a server. B
   - Text file preview (first 500 characters)
   - File type icons for documents
   - Sticky preview panel that stays visible while scrolling
+- **Loading Modals**: Visual feedback during resource loading and zip preparation
 - **File Metadata**: Displays file size, dimensions, and relevant EXIF information
-- **Lazy Scanning**: Automatic background scan every 6 hours when accessing resources
+- **Lazy Scanning**: Automatic background scan when cache is stale or missing
+- **Configurable Paths**: Flexible path configuration via `.env` file for different server environments
 - **About Modal**: Built-in modal for app information and usage instructions
 - **Creative Commons Licensing**: License notice displayed with resources
 - **Responsive Design**: Clean, modern UI that works across devices
@@ -26,36 +29,47 @@ A modern web application for browsing and previewing files stored on a server. B
 ## Tech Stack
 
 ### Frontend
-- **React** - UI framework
-- **Vite** - Build tool and dev server
-- **CSS** - Custom styling
+- **React 18** - UI framework with hooks
+- **Vite 7** - Build tool and dev server
+- **CSS3** - Custom styling with animations
 
 ### Backend
-- **PHP** - Server-side processing
-- **Apache** - Web server with mod_rewrite
-- **GD Library** - Image thumbnail generation
+- **PHP 8.4** - Server-side processing
+- **Apache 2.4** - Web server with mod_rewrite
+- **GD Library** (optional) - Image thumbnail generation
+- **ZipArchive** - Bulk file downloads
 
 ## Project Structure
 
 ```
 ResourceBrowser/
 ├── api/                    # PHP backend
+│   ├── config.php          # Configuration loader (.env parser)
 │   ├── resources.php       # API endpoint for file tree
 │   ├── scan.php           # API endpoint to trigger scan
 │   ├── scanResources.php  # File scanning and thumbnail generation
 │   ├── zip.php            # API endpoint for bulk zip downloads
+│   ├── debug.php          # Debugging endpoint for server diagnostics
+│   ├── .env               # Environment configuration (not in git)
+│   ├── .env.example       # Example configuration
 │   └── .htaccess          # Apache routing for API
 ├── public/                # Static assets
 │   ├── assets/            # File type icons
 │   ├── resources/         # Your files to browse (not in git)
+│   ├── downloads/         # Generated zip files (not in git)
 │   ├── thumbnails/        # Generated thumbnails (not in git)
-│   └── config.json        # Configuration file (not in git)
+│   ├── .config.json       # Frontend configuration (not in git)
+│   └── config.json.example # Example frontend config
 ├── src/                   # React source code
 │   ├── App.jsx            # Main application component
 │   ├── App.css            # Application styles
+│   ├── cmFloatAd.jsx     # Advertisement component
 │   └── main.jsx           # Entry point
+├── dist/                  # Production build output
 ├── .htaccess              # Root Apache routing
-└── vite.config.js         # Vite configuration
+├── vite.config.js         # Vite configuration
+├── README.md              # This file
+└── CONFIG.md              # Detailed configuration guide
 ```
 
 ## Installation
@@ -63,7 +77,12 @@ ResourceBrowser/
 ### Prerequisites
 - Node.js (v16 or higher)
 - Apache web server with mod_rewrite enabled
-- PHP 7.4+ with GD extension
+- PHP 8.0+ with the following extensions:
+  - `json` (required)
+  - `mbstring` (required)
+  - `zip` (required for bulk downloads)
+  - `gd` (optional, for thumbnail generation)
+  - `exif` (optional, for image metadata)
 - Git
 
 ### Setup Steps
@@ -79,16 +98,23 @@ ResourceBrowser/
    npm install
    ```
 
-3. **Configure Apache**
-   - Set Apache DocumentRoot to the project root directory
-   - Ensure mod_rewrite is enabled
-   - Ensure PHP is configured to serve .php files
-
-4. **Create configuration file**
+3. **Configure backend**
    ```bash
-   cp public/config.json.example public/config.json
+   cp api/.env.example api/.env
    ```
-   Edit `public/config.json` and set the `apiBaseUrl` to your development server URL (default: `http://localhost:5173`)
+   Edit `api/.env` and set the paths for your environment (see Configuration section)
+
+4. **Configure frontend**
+   ```bash
+   cp public/config.json.example public/.config.json
+   ```
+   Edit `public/.config.json`:
+   ```json
+   {
+     "appName": "Teaching Resources",
+     "apiBaseUrl": "http://localhost:5173"
+   }
+   ```
 
 5. **Add your files**
    Place the files you want to browse in `public/resources/`
@@ -104,33 +130,45 @@ ResourceBrowser/
 
 ## Configuration
 
-### `public/config.json`
-```json
-{
-  "apiBaseUrl": "http://localhost:5173"
-}
-```
+See [CONFIG.md](CONFIG.md) for detailed configuration documentation.
 
-- **apiBaseUrl**: The base URL for API calls (use Vite dev server URL during development)
+### Quick Configuration Reference
 
-### Development vs Production
+**Frontend** (`public/.config.json`):
+- `appName`: Application title displayed in header
+- `apiBaseUrl`: Base URL for API calls
 
-**Development** (Vite dev server):
-- Frontend: `http://localhost:5173` (Vite)
-- Backend: `http://localhost` (Apache/PHP)
-- Vite proxies API calls to Apache server
+**Backend** (`api/.env`):
+- `RESOURCES_PATH`: Absolute path to files directory
+- `PUBLIC_PATH`: Absolute path to public directory
+- `DOWNLOADS_PATH`: Path where zip downloads are stored
+- `THUMBNAILS_PATH`: Path for generated thumbnails
+- `CACHE_PATH`: Path for resources.json cache file (optional, for permission-restricted environments)
+- `TEMP_DOWNLOADS_PATH`: Temporary directory for zip creation (optional, defaults to DOWNLOADS_PATH)
+- `SCAN_INTERVAL`: Seconds between automatic scans (default: 3600)
 
-**Production**:
-- Deploy both frontend and backend to the same Apache server
-- Update `apiBaseUrl` in config.json to match production URL
-- Build frontend with `npm run build`
+### Environment-Specific Configuration
+
+**Development on Windows/Laragon:**
+- Frontend runs on Vite dev server (port 5173)
+- Backend runs on Apache (port 80)
+- Vite proxies `/api/*` calls to Apache
+- Zip files served directly from PHP
+
+**Production on Linux:**
+- Frontend and backend served from same Apache instance
+- Uses `.htaccess` rewrites for clean URLs
+- Zip files served via download URL or direct based on configuration
 
 ## API Endpoints
 
-- `GET /resources` - Returns JSON tree of all files and directories
-- `GET /scan` - Triggers a rescan of the file system and regenerates thumbnails
-- `POST /zip` - Creates and downloads a zip archive of selected files (requires JSON body with `files` array)
-- `GET /resources/{path}` - Direct file download/access
+- `GET /api/resources.php` - Returns JSON tree of all files and directories
+- `GET /api/scan.php` - Triggers a rescan of the file system and regenerates thumbnails
+- `POST /api/zip.php` - Creates and downloads a zip archive of selected files (requires JSON body with `files` array)
+- `GET /api/debug.php` - Diagnostic endpoint showing PHP configuration and paths
+- `GET /resources/{path}` - Direct file access
+- `GET /thumbnails/{path}` - Thumbnail access
+- `GET /downloads/{filename}` - Zip file download
 
 ## Development
 
@@ -148,6 +186,73 @@ npm run build
 ```bash
 npm run preview
 ```
+
+### Debugging
+
+1. Check PHP configuration: `https://yourserver.com/api/debug.php`
+2. Check error logs:
+   - PHP errors: `/tmp/zip_errors.log` (or configured log location)
+   - Apache errors: System error log
+3. Browser console: Check Network tab for API responses
+
+## Deployment
+
+1. Build the frontend:
+   ```bash
+   npm run build
+   ```
+
+2. Deploy the `dist/` folder contents and `api/` folder to your web server
+
+3. Configure Apache DocumentRoot to the deployment directory
+
+4. Create and configure `api/.env` with production paths
+
+5. Create and configure `.config.json` with production `apiBaseUrl`
+
+6. Ensure proper permissions:
+   ```bash
+   # On Linux
+   sudo chown -R www-data:www-data /path/to/deployed/files
+   sudo chmod 755 /path/to/public/downloads
+   sudo chmod 755 /path/to/public/thumbnails
+   ```
+
+7. Test the deployment and run initial scan
+
+## Troubleshooting
+
+### Permission Issues
+If you encounter write permission errors, you can:
+1. Use `CACHE_PATH=/tmp/resources.json` in `.env`
+2. Use `TEMP_DOWNLOADS_PATH=/tmp` in `.env`
+3. Adjust file ownership/permissions appropriately
+
+### Missing PHP Extensions
+Install required extensions:
+```bash
+# Ubuntu/Debian
+sudo apt-get install php-zip php-gd php-mbstring php-exif
+sudo systemctl restart apache2
+```
+
+### Tree Collapses When Selecting Files
+This has been fixed - the tree state is now maintained in parent component state using `useCallback` hooks.
+
+### Zip Downloads Return 404
+Ensure `.htaccess` rewrite rules are working, or use `TEMP_DOWNLOADS_PATH` to serve directly from PHP.
+
+## License
+
+MIT License - See LICENSE file for details
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes with proper documentation
+4. Test in both dev and production environments
+5. Submit a pull request
 
 ## File Support
 
@@ -210,4 +315,4 @@ MIT
 
 ## Author
 
-Simon Rundell
+Simon Rundell (simonrundell@exe-coll.ac.uk)

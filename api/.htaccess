@@ -1,6 +1,11 @@
-RewriteEngine On
-Options -MultiViews
+# Enable CORS for API endpoints
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type"
+</IfModule>
 
-# Map friendly endpoints to PHP files
-RewriteRule ^resources$ resources.php [L]
-RewriteRule ^scan$ scan.php [L]
+# Set proper MIME types
+<IfModule mod_mime.c>
+    AddType application/json .json
+</IfModule>

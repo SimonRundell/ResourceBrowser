@@ -1,0 +1,193 @@
+{
+    "metadata": {
+        "scanned_at": "2026-01-27 22:14:03",
+        "base_path": "/resources",
+        "total_size": 64414001,
+        "formatted_size": "61.43 MB"
+    },
+    "resources": {
+        "name": "resources",
+        "type": "directory",
+        "path": "/",
+        "children": [
+            {
+                "name": "2018-08-10 19.31.04.jpg",
+                "type": "file",
+                "path": "/2018-08-10 19.31.04.jpg",
+                "size": 1035313,
+                "extension": "jpg",
+                "media": "/thumbnails/2018-08-10 19.31.04.jpg",
+                "dimensions": {
+                    "width": 3648,
+                    "height": 2736
+                },
+                "exif": {
+                    "camera_make": "HUAWEI",
+                    "camera_model": "CLT-L09",
+                    "date_taken": "2018:08:10 19:31:04",
+                    "date_original": "2018:08:10 19:31:04",
+                    "focal_length": "2400/1000",
+                    "f_number": "240/100",
+                    "exposure_time": "696000/1000000000",
+                    "iso": 50
+                }
+            },
+            {
+                "name": "AI writing your assessment.png",
+                "type": "file",
+                "path": "/AI writing your assessment.png",
+                "size": 1984412,
+                "extension": "png",
+                "media": "/thumbnails/AI writing your assessment.jpg",
+                "dimensions": {
+                    "width": 1024,
+                    "height": 1024
+                }
+            },
+            {
+                "name": "Animated Gavel.gif",
+                "type": "file",
+                "path": "/Animated Gavel.gif",
+                "size": 5959257,
+                "extension": "gif",
+                "media": "/thumbnails/Animated Gavel.jpg",
+                "dimensions": {
+                    "width": 320,
+                    "height": 320
+                }
+            },
+            {
+                "name": "Announce.svg",
+                "type": "file",
+                "path": "/Announce.svg",
+                "size": 88272,
+                "extension": "svg",
+                "media": "/thumbnails//Announce.svg"
+            },
+            {
+                "name": "Excel",
+                "type": "directory",
+                "path": "/Excel",
+                "children": [
+                    {
+                        "name": "Extel Test.xlsx",
+                        "type": "file",
+                        "path": "/Excel/Extel Test.xlsx",
+                        "size": 9234,
+                        "extension": "xlsx",
+                        "media": "/assets/excel-icon.png"
+                    }
+                ]
+            },
+            {
+                "name": "Joe Cocker - Feelin ' Alright.mp3",
+                "type": "file",
+                "path": "/Joe Cocker - Feelin ' Alright.mp3",
+                "size": 4044597,
+                "extension": "mp3",
+                "media": "/assets/audio-icon.png"
+            },
+            {
+                "name": "Mastermind - Monty Python vicar.mp4",
+                "type": "file",
+                "path": "/Mastermind - Monty Python vicar.mp4",
+                "size": 9109780,
+                "extension": "mp4",
+                "media": "/assets/video-icon.png"
+            },
+            {
+                "name": "Powepoint",
+                "type": "directory",
+                "path": "/Powepoint",
+                "children": [
+                    {
+                        "name": "Slides of Teaching.pptx",
+                        "type": "file",
+                        "path": "/Powepoint/Slides of Teaching.pptx",
+                        "size": 17728300,
+                        "extension": "pptx",
+                        "media": "/assets/powerpoint-icon.png"
+                    }
+                ]
+            },
+            {
+                "name": "Response rates of Online Surveys.pdf",
+                "type": "file",
+                "path": "/Response rates of Online Surveys.pdf",
+                "size": 12564891,
+                "extension": "pdf",
+                "media": "/assets/pdf-icon.png"
+            },
+            {
+                "name": "Word Documents",
+                "type": "directory",
+                "path": "/Word Documents",
+                "children": [
+                    {
+                        "name": "AI_Checklist_Teachers.docx",
+                        "type": "file",
+                        "path": "/Word Documents/AI_Checklist_Teachers.docx",
+                        "size": 32123,
+                        "extension": "docx",
+                        "media": "/assets/word-icon.png"
+                    }
+                ]
+            },
+            {
+                "name": "ai.webp",
+                "type": "file",
+                "path": "/ai.webp",
+                "size": 26868,
+                "extension": "webp",
+                "media": "/thumbnails/ai.jpg",
+                "dimensions": {
+                    "width": 650,
+                    "height": 366
+                }
+            },
+            {
+                "name": "images.zip",
+                "type": "file",
+                "path": "/images.zip",
+                "size": 5967282,
+                "extension": "zip",
+                "media": "/assets/zip-icon.png"
+            },
+            {
+                "name": "lipsumn source.txt",
+                "type": "file",
+                "path": "/lipsumn source.txt",
+                "size": 3039,
+                "extension": "txt",
+                "media": "/assets/txt-icon.png"
+            },
+            {
+                "name": "ou_futurelearn_cyber_security_fig_1122.tif.jpg",
+                "type": "file",
+                "path": "/ou_futurelearn_cyber_security_fig_1122.tif.jpg",
+                "size": 110992,
+                "extension": "jpg",
+                "media": "/thumbnails/ou_futurelearn_cyber_security_fig_1122.tif.jpg",
+                "dimensions": {
+                    "width": 512,
+                    "height": 341
+                },
+                "exif": {
+                    "date_taken": "2020:01:02 10:32:24"
+                }
+            },
+            {
+                "name": "parallel rendering.gif",
+                "type": "file",
+                "path": "/parallel rendering.gif",
+                "size": 5749641,
+                "extension": "gif",
+                "media": "/thumbnails/parallel rendering.jpg",
+                "dimensions": {
+                    "width": 320,
+                    "height": 214
+                }
+            }
+        ]
+    }
+}

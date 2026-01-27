@@ -9,17 +9,14 @@ export default defineConfig({
     port: 5173,
     strictPort: false,
     proxy: {
-      '/api/resources': {
+      '/api': {
         target: 'http://localhost',
-        rewrite: (path) => path.replace(/^\/api/, ''),
       },
-      '/api/scan': {
+      '/resources': {
         target: 'http://localhost',
-        rewrite: (path) => path.replace(/^\/api/, ''),
       },
-      '/api/zip': {
+      '/thumbnails': {
         target: 'http://localhost',
-        rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },
   },
